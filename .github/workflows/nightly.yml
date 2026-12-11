@@ -185,8 +185,9 @@ jobs:
           gh release delete nightly --cleanup-tag -y 2>/dev/null || true
           gh release create nightly dist/* --prerelease --title "Nightly (latest: $tag)" --notes-file notes.md
 
-          gh release list --limit 200 --json tagName,createdAt \
-            -q "[.[] | select(.tagName | startswith(\"nightly-\"))] | sort_by(.createdAt) | reverse | .[$KEEP_NIGHTLIES:] | .[].tagName" \
+          # createdAt is the tagged commit's date (same main HEAD for all), so sort by publishedAt
+          gh release list --limit 200 --json tagName,publishedAt \
+            -q "[.[] | select(.tagName | startswith(\"nightly-\"))] | sort_by(.publishedAt) | reverse | .[$KEEP_NIGHTLIES:] | .[].tagName" \
             | xargs -r -n1 gh release delete --cleanup-tag -y
 
   pages:
